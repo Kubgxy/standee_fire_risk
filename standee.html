@@ -20,7 +20,7 @@
   }
   /* diagonal heat texture top + bottom */
   .standee::before{
-    content:""; position:absolute; top:0; left:0; right:0; height:230mm;
+    content:""; position:absolute; top:0; left:0; right:0; height:260mm;
     background:linear-gradient(135deg,var(--fire1),var(--fire2) 55%,var(--fire3));
     clip-path:polygon(0 0,100% 0,100% 78%,0 100%);
   }
@@ -32,11 +32,12 @@
   .layer{position:relative; z-index:3; padding:0 40mm;}
 
   /* ---------- HEADER ---------- */
-  .brandbar{display:flex;align-items:center;justify-content:center;
+  .brandbar{display:flex;align-items:center;justify-content:center;gap:8mm;
     padding-top:18mm;}
-  .brandbar img{height:24mm; width:auto; object-fit:contain;
-    background:rgba(255,255,255,.92); padding:4mm 8mm; border-radius:5mm;
-    box-shadow:0 3mm 12mm rgba(0,0,0,.15);}
+  .brandbar img{height:26mm; width:auto; object-fit:contain;
+    filter:drop-shadow(0 2mm 8mm rgba(0,0,0,.45)) brightness(1.05);}
+  .brandbar img:nth-child(2){filter:brightness(0) invert(1) drop-shadow(0 2mm 8mm rgba(0,0,0,.45));}
+  .brandbar img:nth-child(3){height:34mm;}
   .flame{font-size:20mm; text-align:center; margin-top:4mm; filter:drop-shadow(0 4mm 6mm rgba(0,0,0,.25));}
   .kicker{text-align:center;color:#fff;font-weight:700;letter-spacing:2mm;font-size:8mm;margin-top:2mm;opacity:.95;}
   .title{text-align:center;color:#fff;font-family:'Anton',sans-serif;line-height:.98;
@@ -184,7 +185,9 @@
 <div class="standee">
   <div class="layer">
     <div class="brandbar">
-      <img src="logo_spu_it.png" alt="SPU IT Logo">
+      <img src="logo/logo 1.webp" alt="Logo 1">
+      <img src="logo/logo 2.png" alt="Logo 2">
+      <img src="logo/logo 3.png" alt="Logo 3">
     </div>
     <div class="flame">🔥</div>
     <div class="kicker">FINAL PROJECT</div>
