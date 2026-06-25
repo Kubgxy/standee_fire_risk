@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Standee 60x160 - Fire Risk Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fire1:#ff3b1d; --fire2:#ff6a00; --fire3:#ffb300;
+    --ink:#141414; --paper:#ffffff; --muted:#5b5b5b; --line:#ececec;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#33373d;}
+  /* Print at true size 600mm x 1600mm */
+  @page{ size:600mm 1600mm; margin:0; }
+  .standee{
+    width:600mm; height:1600mm; position:relative; overflow:hidden;
+    background:var(--paper); margin:10mm auto; font-family:'Prompt',sans-serif;
+    color:var(--ink); box-shadow:0 0 30px rgba(0,0,0,.5);
+  }
+  /* diagonal heat texture top + bottom */
+  .standee::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:230mm;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2) 55%,var(--fire3));
+    clip-path:polygon(0 0,100% 0,100% 78%,0 100%);
+  }
+  .standee::after{
+    content:""; position:absolute; bottom:0; left:0; right:0; height:120mm;
+    background:linear-gradient(135deg,#1b1b1b,#2a2a2a);
+    clip-path:polygon(0 30%,100% 0,100% 100%,0 100%);
+  }
+  .layer{position:relative; z-index:3; padding:0 40mm;}
+
+  /* ---------- HEADER ---------- */
+  .brandbar{display:flex;align-items:center;justify-content:center;
+    padding-top:18mm;}
+  .brandbar img{height:24mm; width:auto; object-fit:contain;
+    background:rgba(255,255,255,.92); padding:4mm 8mm; border-radius:5mm;
+    box-shadow:0 3mm 12mm rgba(0,0,0,.15);}
+  .flame{font-size:20mm; text-align:center; margin-top:4mm; filter:drop-shadow(0 4mm 6mm rgba(0,0,0,.25));}
+  .kicker{text-align:center;color:#fff;font-weight:700;letter-spacing:2mm;font-size:8mm;margin-top:2mm;opacity:.95;}
+  .title{text-align:center;color:#fff;font-family:'Anton',sans-serif;line-height:.98;
+    font-size:44mm;margin-top:3mm;text-shadow:0 5mm 10mm rgba(120,20,0,.35);}
+  .title small{display:block;font-size:44mm;}
+  .subline{text-align:center;color:#fff;font-size:9.5mm;font-weight:500;margin-top:4mm;opacity:.95;
+    text-shadow:0 2px 4px rgba(0,0,0,0.2);}
+
+  /* ---------- SECTION SHELL ---------- */
+  .body{position:relative;z-index:3;padding:73mm 40mm 0;}
+  .sec{margin-bottom:16mm;}
+  .sec-h{display:flex;align-items:center;gap:6mm;margin-bottom:7mm;}
+  .sec-h .bar{width:8mm;height:12mm;border-radius:2mm;
+    background:linear-gradient(180deg,var(--fire1),var(--fire3));}
+  .sec-h h2{font-size:12mm;font-weight:800;color:var(--ink);line-height:1;}
+  .sec-h h2 span{color:var(--fire1);}
+  .lead{font-size:8mm;line-height:1.45;color:var(--muted);font-weight:400;}
+  .lead b{color:var(--ink);font-weight:600;}
+
+  /* problem highlight box */
+  .problem-box{display:flex;align-items:flex-start;gap:6mm;
+    background:linear-gradient(135deg,#fff8f5,#ffefea);border-radius:6mm;
+    padding:8mm 10mm;border:1.2mm solid #ffd2b8;}
+  .problem-box .problem-icon{font-size:14mm;flex-shrink:0;line-height:1;}
+
+  /* objectives */
+  .obj{list-style:none;}
+  .obj li{position:relative;padding:5mm 0 5mm 14mm;font-size:8mm;
+    line-height:1.4;border-bottom:1px solid var(--line);font-weight:500;}
+  .obj li:last-child{border-bottom:0;}
+  .obj li::before{content:"✓";position:absolute;left:0;top:4.5mm;
+    width:10mm;height:10mm;border-radius:50%;color:#fff;font-weight:800;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    display:flex;align-items:center;justify-content:center;font-size:6.5mm;}
+
+  /* target cards */
+  .targets{display:flex;flex-direction:column;gap:6mm;}
+  .tcard{border:1.2mm solid var(--line);border-radius:5mm;padding:4.5mm 6mm 4.5mm 12mm;
+    position:relative;overflow:hidden;}
+  .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5mm;
+    background:linear-gradient(180deg,var(--fire1),var(--fire3));}
+  .tcard .tag{font-size:5.8mm;font-weight:700;color:var(--fire1);letter-spacing:.6mm;}
+  .tcard h3{font-size:10mm;font-weight:800;margin:0.5mm 0 1.5mm;}
+  .tcard p{font-size:7mm;color:var(--muted);font-weight:500;}
+  .tcard .metric{position:absolute;right:9mm;top:50%;transform:translateY(-50%);
+    text-align:right;}
+  .tcard .metric b{display:block;font-size:12mm;font-weight:900;color:var(--fire1);line-height:1;}
+  .tcard .metric small{font-size:5.5mm;color:var(--muted);font-weight:600;}
+  .tcard .feat{margin-top:3mm;padding-top:3mm;border-top:1px dashed var(--line);
+    font-size:6.2mm;line-height:1.4;color:var(--muted);font-weight:400;}
+  .tcard .feat b{color:var(--fire1);font-weight:700;}
+
+
+
+  /* highlight result */
+  .hl{background:linear-gradient(135deg,#fff4ee,#ffe9dd);border-radius:6mm;
+    padding:11mm 12mm;display:flex;align-items:center;justify-content:space-between;
+    border:1.4mm solid #ffd2b8;}
+  .hl .lbl{font-size:8.4mm;font-weight:700;}
+  .hl .lbl span{display:block;font-size:6.4mm;color:var(--muted);font-weight:500;margin-top:1mm;}
+  .hl .big{font-family:'Anton',sans-serif;font-size:22mm;color:var(--fire1);line-height:.9;}
+
+  /* tech chips */
+  .chips{display:flex;flex-wrap:wrap;gap:5mm;}
+  .chip{padding:4mm 8mm;border-radius:99mm;font-size:7mm;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2));}
+  .chip.alt{background:var(--ink);}
+
+  /* ---------- FOOTER (over dark wedge) ---------- */
+  .footer{position:absolute;bottom:0;left:0;right:0;z-index:4;
+    padding:0 40mm 20mm;color:#fff;text-align:center;}
+  .footer .ft-flame{font-size:16mm;}
+  .footer .team-h{font-size:7mm;font-weight:600;opacity:.8;letter-spacing:1mm;margin-bottom:2.5mm;}
+  .footer .team{font-size:8.5mm;font-weight:700;line-height:1.45;}
+  .footer .org{margin-top:5mm;font-size:6.5mm;opacity:.85;font-weight:500;}
+
+  /* card features line */
+  .tcard .feat{margin-top:3mm;font-size:6.2mm;color:var(--ink);font-weight:500;line-height:1.45;}
+  .tcard .feat b{color:var(--fire1);}
+  .tcard .tag{display:inline-block;}
+
+  /* results comparison table */
+  .restab{width:100%;border-collapse:collapse;font-size:7.2mm;}
+  .restab th{font-size:5.8mm;text-transform:uppercase;letter-spacing:.5mm;
+    background:var(--ink);color:#fff;
+    text-align:left;padding:4mm 4mm 3mm;font-weight:700;}
+  .restab th:first-child{border-radius:3mm 0 0 0;}
+  .restab th:last-child{border-radius:0 3mm 0 0;}
+  .restab th:nth-child(n+2),.restab td:nth-child(n+2){text-align:center;}
+  .restab td{padding:4.5mm 4mm;border-top:1px solid var(--line);font-weight:600;}
+  .restab tr.best td{background:linear-gradient(135deg,#fff4ee,#ffe9dd);font-weight:800;color:var(--fire1);}
+  .restab tr.best td:first-child{border-radius:3mm 0 0 3mm;}
+  .restab tr.best td:last-child{border-radius:0 3mm 3mm 0;}
+  .cvbox{margin-top:6mm;background:var(--ink);color:#fff;border-radius:5mm;
+    padding:7mm 9mm;display:flex;align-items:center;justify-content:space-between;}
+  .cvbox .cv-l{font-size:7mm;font-weight:700;}
+  .cvbox .cv-l span{display:block;font-size:5.8mm;opacity:.75;margin-top:1.5mm;font-weight:500;}
+  .cvbox .cv-r{text-align:right;}
+  .cvbox .cv-r b{display:block;font-family:'Anton',sans-serif;font-size:11mm;color:var(--fire3);line-height:.95;}
+  .cvbox .cv-r small{font-size:5.5mm;opacity:.75;}
+
+  /* per-target result blocks */
+  .rblock{border:1.2mm solid var(--line);border-radius:5mm;padding:4.5mm 6mm;margin-bottom:6mm;}
+  .rblock:last-child{margin-bottom:0;}
+  .rb-head{display:flex;align-items:center;gap:5mm;margin-bottom:3mm;}
+  .rb-no{font-family:'Anton',sans-serif;font-size:13mm;color:var(--fire1);line-height:1;
+    min-width:16mm;}
+  .rb-name{flex:1;}
+  .rb-name b{display:block;font-size:9.5mm;font-weight:800;line-height:1.05;}
+  .rb-name i{font-style:normal;font-size:6mm;color:var(--muted);font-weight:500;}
+  .rb-best{text-align:right;}
+  .rb-best b{display:block;font-size:10.5mm;font-weight:900;color:var(--fire1);line-height:1;}
+  .rb-best small{font-size:5.5mm;color:var(--muted);font-weight:600;}
+  .rblock .restab{font-size:7.2mm;}
+  .rblock .restab th{font-size:5.8mm;padding:0 4mm 3mm;}
+  .rblock .restab td{padding:3.2mm 3.2mm;}
+  .rblock .cvbox{margin-top:7mm;padding:7mm 9mm;}
+  .rblock .cvbox .cv-l{font-size:7mm;}
+  .rblock .cvbox .cv-r b{font-size:11mm;}
+  .rb-note{margin-top:4mm;font-size:5.8mm;color:var(--muted);font-weight:500;line-height:1.4;
+    padding-left:4.5mm;border-left:1.8mm solid var(--fire3);}
+
+  /* Process grid styles */
+  .proc-grid{display:grid; grid-template-columns:1fr 1fr; gap:6mm;}
+  .proc-card{border:1.2mm solid var(--line); border-radius:5mm; padding:4.5mm 6mm;
+    position:relative; display:flex; align-items:flex-start; gap:5mm; background:var(--paper);}
+  .proc-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:2mm;
+    background:linear-gradient(180deg,var(--fire1),var(--fire3)); border-radius:5mm 0 0 5mm;}
+  .proc-num{font-family:'Anton',sans-serif; font-size:11mm; color:var(--fire1); line-height:1; min-width:12mm;}
+  .proc-info h3{font-size:7.2mm; font-weight:800; color:var(--ink); margin-bottom:1mm;}
+  .proc-info p{font-size:5.6mm; color:var(--muted); font-weight:500; line-height:1.35;}
+
+  /* Standards grid styles */
+  .std-grid{display:grid; grid-template-columns:1fr 1fr; gap:6mm;}
+  .std-card{border:1.2mm solid var(--line); border-radius:5mm; padding:4.5mm 6mm;
+    position:relative; display:flex; align-items:flex-start; gap:5mm; background:#fafafa;}
+  .std-num{background:linear-gradient(135deg,var(--fire1),var(--fire2)); color:#fff;
+    width:8.5mm; height:8.5mm; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:5.8mm; font-weight:800; flex-shrink:0; margin-top:0.5mm;}
+  .std-info h3{font-size:7.0mm; font-weight:800; color:var(--ink); margin-bottom:1mm;}
+  .std-info p{font-size:5.4mm; color:var(--muted); font-weight:500; line-height:1.35;}
+</style>
+</head>
+<body>
+<div class="standee">
+  <div class="layer">
+    <div class="brandbar">
+      <img src="logo_spu_it.png" alt="SPU IT Logo">
+    </div>
+    <div class="flame">🔥</div>
+    <div class="kicker">FINAL PROJECT</div>
+    <div class="title">FIRE RISK<small>ANALYTICS</small></div>
+    <div class="subline">&amp; Forecast Dashboard</div>
+  </div>
+  <div class="body">
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>ที่มา<span>และปัญหา</span></h2></div>
+      <div class="problem-box">
+        <div class="problem-icon">⚠️</div>
+        <p class="lead">การประเมินความเสี่ยงอัคคีภัยส่วนใหญ่ยังใช้ <b>ดุลยพินิจของเจ้าหน้าที่</b>
+        ขาดการวิเคราะห์เชิงข้อมูลที่เป็นระบบ ทำให้ <b>ประเมินล่าช้า ไม่สม่ำเสมอ</b>
+        และยากต่อการจัดลำดับพื้นที่เสี่ยงเพื่อวางแผนป้องกันล่วงหน้า</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>วัตถุ<span>ประสงค์</span></h2></div>
+      <ul class="obj">
+        <li>พัฒนาโมเดล Machine Learning ทำนายระดับความรุนแรงของอัคคีภัย</li>
+        <li>สร้าง Dashboard วิเคราะห์ความเสี่ยงเชิงพื้นที่แบบรวมศูนย์</li>
+        <li>ส่งมอบเว็บแอปพลิเคชันสาธารณะให้เข้าถึงและใช้งานได้จริง</li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>3 เป้าหมาย<span>ที่โมเดลทำนาย</span></h2></div>
+      <div class="targets">
+        <div class="tcard">
+          <div class="tag">TARGET 01</div>
+          <h3>Fire Risk Index</h3>
+          <p>ดัชนีความเสี่ยงอัคคีภัยรวมของพื้นที่ สเกล 0–100</p>
+          <div class="feat">ป้อนปัจจัย: <b>อายุระบบไฟฟ้า</b> · ประเภทวัสดุอาคาร · อายุอาคาร · ความใกล้สถานีดับเพลิง → ใช้จัดลำดับพื้นที่เฝ้าระวัง</div>
+        </div>
+        <div class="tcard">
+          <div class="tag">TARGET 02</div>
+          <h3>Severity Level</h3>
+          <p>ระดับความรุนแรงของความเสียหายเมื่อเกิดเหตุ</p>
+          <div class="feat">ประเมินจาก: <b>ความหนาแน่นพื้นที่</b> · จำนวนผู้พักอาศัย · ปริมาณเชื้อเพลิง → ช่วยกำหนดระดับการเตรียมกำลัง</div>
+        </div>
+        <div class="tcard">
+          <div class="tag">TARGET 03</div>
+          <h3>Response Readiness</h3>
+          <p>ความพร้อม/เวลาตอบสนองของหน่วยเผชิญเหตุ</p>
+          <div class="feat">วิเคราะห์จาก: <b>ระยะทางสถานีดับเพลิง</b> · การเข้าถึงพื้นที่ · ทรัพยากรในเขต → วางแผนกระจายกำลังล่วงหน้า</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>กระบวนการ<span>จัดการข้อมูล</span></h2></div>
+      <div class="proc-grid">
+        <div class="proc-card">
+          <span class="proc-num">01</span>
+          <div class="proc-info">
+            <h3>การค้นหาและสำรวจแหล่งข้อมูล</h3>
+            <p>ค้นหาจุดเสี่ยงและสถิติอัคคีภัยย้อนหลังเพื่อระบุขอบเขตปัญหา</p>
+          </div>
+        </div>
+        <div class="proc-card">
+          <span class="proc-num">02</span>
+          <div class="proc-info">
+            <h3>การสร้างข้อมูล Mockup</h3>
+            <p>จำลองข้อมูลคุณลักษณะสิ่งปลูกสร้างและโครงสร้างพื้นฐานในพื้นที่เสี่ยง</p>
+          </div>
+        </div>
+        <div class="proc-card">
+          <span class="proc-num">03</span>
+          <div class="proc-info">
+            <h3>การทำ EDA และตรวจสอบคุณภาพ</h3>
+            <p>วิเคราะห์ความสัมพันธ์เบื้องต้น ขจัดความซ้ำซ้อน และจัดการค่าที่สูญหาย</p>
+          </div>
+        </div>
+        <div class="proc-card">
+          <span class="proc-num">04</span>
+          <div class="proc-info">
+            <h3>การรวมข้อมูล (Data Merging)</h3>
+            <p>ผสานฐานข้อมูลความเสี่ยงประเภทต่างๆ และข้อมูลพิกัดเชิงพื้นที่เข้าด้วยกัน</p>
+          </div>
+        </div>
+        <div class="proc-card">
+          <span class="proc-num">05</span>
+          <div class="proc-info">
+            <h3>การทำ Feature Engineering</h3>
+            <p>สกัดและคำนวณอัตราส่วน ปัจจัยเร่ง/ลดความเสี่ยงที่สอดคล้องตามมาตรฐาน</p>
+          </div>
+        </div>
+        <div class="proc-card">
+          <span class="proc-num">06</span>
+          <div class="proc-info">
+            <h3>Correlation & Feature Selection</h3>
+            <p>คัดเลือกเฉพาะตัวแปรที่มีนัยสำคัญและสัมพันธ์สูงก่อนนำเข้าอบรมโมเดล</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>ผลลัพธ์<span>โมเดลทั้ง 3 เป้าหมาย</span></h2></div>
+
+      <!-- TARGET 1 -->
+      <div class="rblock">
+        <div class="rb-head">
+          <span class="rb-no">01</span>
+          <div class="rb-name"><b>Fire Risk Index</b><i>Regression · ทำนายค่าดัชนี 0–100</i></div>
+          <div class="rb-best"><b>R² 0.985</b><small>RMSE 1.93</small></div>
+        </div>
+        <table class="restab">
+          <tr><th>Model</th><th>RMSE</th><th>R²</th></tr>
+          <tr><td>Linear Regression</td><td>1.97</td><td>0.9846</td></tr>
+          <tr><td>Lasso Regression</td><td>4.52</td><td>0.8994</td></tr>
+          <tr><td>Decision Tree</td><td>3.59</td><td>0.9492</td></tr>
+          <tr class="best"><td>XGBoost ⭐</td><td>1.93</td><td>0.985</td></tr>
+        </table>
+        <div class="cvbox">
+          <div class="cv-l">ตรวจสอบความเสถียร<span>5-Fold Cross-Validation · ไม่ Overfit</span></div>
+          <div class="cv-r"><b>R² 0.9835</b><small>± 0.0062 (เฉลี่ยทุก fold)</small></div>
+        </div>
+      </div>
+
+      <!-- TARGET 2 -->
+      <div class="rblock">
+        <div class="rb-head">
+          <span class="rb-no">02</span>
+          <div class="rb-name"><b>Severity Level</b><i>Classification · Two-Stage Model</i></div>
+          <div class="rb-best"><b>72.0%</b><small>Accuracy</small></div>
+        </div>
+        <table class="restab">
+          <tr><th>แนวทาง</th><th>Accuracy</th><th>Macro F1</th></tr>
+          <tr class="best"><td>Stage 1 · HIGH vs LOW (XGBoost)</td><td>0.7201</td><td>0.6259</td></tr>
+          <tr><td>Two-Stage Hybrid (XGBoost + RF)</td><td>0.5658</td><td>0.3575</td></tr>
+        </table>
+        <div class="rb-note">class ส่วนน้อยยังมี recall ต่ำ — เป็นโจทย์ data imbalance ที่พัฒนาต่อในเฟสถัดไป</div>
+      </div>
+
+      <!-- TARGET 3 -->
+      <div class="rblock">
+        <div class="rb-head">
+          <span class="rb-no">03</span>
+          <div class="rb-name"><b>Response Readiness</b><i>Regression · Baseline Models</i></div>
+          <div class="rb-best"><b>R² 0.840</b><small>RMSE 1.10</small></div>
+        </div>
+        <table class="restab">
+          <tr><th>Model</th><th>RMSE</th><th>R²</th></tr>
+          <tr><td>Linear Regression</td><td>1.4373</td><td>0.7268</td></tr>
+          <tr><td>Random Forest</td><td>1.1267</td><td>0.8321</td></tr>
+          <tr class="best"><td>XGBoost ⭐</td><td>1.0998</td><td>0.8400</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>เทคโน<span>โลยีที่ใช้</span></h2></div>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">XGBoost</span>
+        <span class="chip">scikit-learn</span>
+        <span class="chip">Pandas</span>
+        <span class="chip">Feature Engineering</span>
+        <span class="chip alt">React</span>
+        <span class="chip alt">Vite</span>
+        <span class="chip alt">Tailwind CSS</span>
+        <span class="chip alt">Node.js</span>
+        <span class="chip alt">Express</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="bar"></span><h2>หลักการและมาตรฐาน<span>ในการออกแบบฟีเจอร์</span></h2></div>
+      <p class="lead" style="margin-bottom: 6mm;">โปรเจกต์นี้ไม่ได้สร้างฟีเจอร์แบบคาดเดาเอง แต่ยึดตาม <b>มาตรฐานสากลด้านความปลอดภัยอัคคีภัย</b> เช่น NFPA, งานวิจัยด้าน Urban Fire Science และงานวิเคราะห์ความเสี่ยงเชิงพื้นที่ เพื่อให้โมเดลสะท้อนสภาพจริงที่สุด</p>
+      <div class="std-grid">
+        <div class="std-card">
+          <span class="std-num">1</span>
+          <div class="std-info">
+            <h3>อายุอาคาร & ระบบไฟ - NFPA 70B / 921</h3>
+            <p>ระบบไฟฟ้าและโครงสร้างที่เสื่อมสภาพเป็นสาเหตุอัคคีภัยหลัก</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">2</span>
+          <div class="std-info">
+            <h3>วัสดุอาคาร - NFPA 220</h3>
+            <p>แบ่งตามความทนไฟ เช่น ปูน (ทนไฟสูง) และไม้ (ติดไฟง่ายที่สุด)</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">3</span>
+          <div class="std-info">
+            <h3>ประเภทอาคาร & พฤติกรรมไฟ - USFA / FDMA</h3>
+            <p>บ้านมักเกิดจากปลั๊ก-เตาสูง, อาคารพาณิชย์เกิดจากความร้อนอุปกรณ์มาก</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">4</span>
+          <div class="std-info">
+            <h3>ความหนาแน่นเมือง - Urban Fire Dynamics</h3>
+            <p>Population Density + Fuel Load เป็นตัวกำหนดการลุกลามในเมืองใหญ่</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">5</span>
+          <div class="std-info">
+            <h3>อัตราไฟไหม้ต่อประชากร - Fires per 10,000</h3>
+            <p>ใช้ประเมินสถิติความถี่การเกิดภัยเพื่อหาค่าความเสี่ยงสากลรายพื้นที่</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">6</span>
+          <div class="std-info">
+            <h3>ความพร้อมป้องกัน - Community Fire Safety</h3>
+            <p>ถังดับเพลิงและอุปกรณ์ชุมชนช่วยดับไฟในระยะเริ่มต้น (Early Stage) ได้จริง</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">7</span>
+          <div class="std-info">
+            <h3>เวลาเดินทาง & สถานี - NFPA 1710</h3>
+            <p>เน้นเวลาเดินทาง &le; 4 นาทีเป็นหัวใจในการลดความเสียหายของชีวิตและทรัพย์สิน</p>
+          </div>
+        </div>
+        <div class="std-card">
+          <span class="std-num">8</span>
+          <div class="std-info">
+            <h3>ความพร้อมสถานี - FEMA Workload</h3>
+            <p>จำนวนคนและรถต่อภาระงาน ส่งผลโดยตรงต่อความเร็วในการตอบสนอง (Response Time)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="ft-flame">🔥</div>
+    <div class="team-h">PROJECT TEAM</div>
+    <div class="team">65057638 หาญณรงค์ บุญยืน<br>65007905 ธนกร สิงห์ก้อม</div>
+    <div class="org">สาขาวิทยาการคอมพิวเตอร์ · คณะเทคโนโลยีสารสนเทศ · มหาวิทยาลัยศรีปทุม</div>
+  </div>
+</div>
+</body>
+</html>
