@@ -429,5 +429,94 @@
     <div class="org">สาขาวิทยาการคอมพิวเตอร์ · คณะเทคโนโลยีสารสนเทศ · มหาวิทยาลัยศรีปทุม</div>
   </div>
 </div>
+
+<!-- Export buttons (hidden during print) -->
+<div class="export-bar" id="exportBar">
+  <button id="btnPng" onclick="exportPNG()">📸 Export PNG</button>
+  <button id="btnPdf" onclick="exportPDF()">📄 Export PDF</button>
+  <span class="export-status" id="exportStatus"></span>
+</div>
+
+<style>
+  .export-bar{
+    position:fixed; top:10px; right:10px; z-index:9999;
+    display:flex; gap:8px; align-items:center;
+    background:rgba(30,30,30,.92); padding:8px 14px; border-radius:10px;
+    box-shadow:0 4px 20px rgba(0,0,0,.4); backdrop-filter:blur(8px);
+  }
+  .export-bar button{
+    padding:8px 18px; border:none; border-radius:8px; cursor:pointer;
+    font-size:14px; font-weight:700; font-family:'Prompt',sans-serif;
+    color:#fff; transition:all .2s;
+  }
+  #btnPng{background:linear-gradient(135deg,#ff3b1d,#ff6a00);}
+  #btnPng:hover{transform:scale(1.05); box-shadow:0 3px 12px rgba(255,59,29,.5);}
+  #btnPdf{background:linear-gradient(135deg,#1b1b1b,#444);}
+  #btnPdf:hover{transform:scale(1.05); box-shadow:0 3px 12px rgba(0,0,0,.5);}
+  .export-status{color:#ffb300;font-size:13px;font-weight:600;font-family:'Prompt',sans-serif;}
+  @media print{ .export-bar{display:none !important;} }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+  const STATUS = document.getElementById('exportStatus');
+
+  async function captureStandee() {
+    STATUS.textContent = '⏳ กำลัง render...';
+    const el = document.querySelector('.standee');
+    const bar = document.getElementById('exportBar');
+    bar.style.display = 'none'; // hide bar during capture
+
+    const canvas = await html2canvas(el, {
+      scale: 3,              // 3x → ~288 DPI (high quality for print)
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+    });
+
+    bar.style.display = 'flex';
+    return canvas;
+  }
+
+  async function exportPNG() {
+    try {
+      const canvas = await captureStandee();
+      STATUS.textContent = '⏳ กำลังสร้างไฟล์ PNG...';
+
+      const link = document.createElement('a');
+      link.download = 'standee_60x160cm.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      STATUS.textContent = '✅ PNG saved!';
+      setTimeout(() => STATUS.textContent = '', 3000);
+    } catch(e) {
+      STATUS.textContent = '❌ Error: ' + e.message;
+      console.error(e);
+    }
+  }
+
+  async function exportPDF() {
+    try {
+      const canvas = await captureStandee();
+      STATUS.textContent = '⏳ กำลังสร้างไฟล์ PDF...';
+
+      const { jsPDF } = window.jspdf;
+      // PDF ขนาด 600mm × 1600mm (60cm × 160cm)
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [600, 1600] });
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      pdf.addImage(imgData, 'JPEG', 0, 0, 600, 1600);
+      pdf.save('standee_60x160cm.pdf');
+
+      STATUS.textContent = '✅ PDF saved!';
+      setTimeout(() => STATUS.textContent = '', 3000);
+    } catch(e) {
+      STATUS.textContent = '❌ Error: ' + e.message;
+      console.error(e);
+    }
+  }
+</script>
 </body>
 </html>
